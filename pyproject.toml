@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "django-wagtail-ai-generation"
+version = "0.1.0"
+description = "Wagtail admin AI assistant for StreamField bodies (copy/paste and optional in-app LLM)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Aymane Nahji", email = "aymanenahjidev@gmail.com" }]
+keywords = ["wagtail", "django", "ai", "streamfield", "cms", "llm"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Web Environment",
+  "Framework :: Django",
+  "Framework :: Django :: 5",
+  "Framework :: Wagtail",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+  "Django>=5.0",
+  "wagtail>=6.0",
+  "Pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-django>=4.11"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["wagtail_ai_generation"]
+
+[tool.hatch.build.targets.sdist]
+exclude = [
+  "tests_project/testapp",
+  "media",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests_project.settings"
+pythonpath = ["."]

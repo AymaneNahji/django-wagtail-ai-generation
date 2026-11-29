@@ -1,0 +1,243 @@
+# French translations for wagtail_ai_generation.
+# Copyright (C) 2026
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: wagtail_ai_generation\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "AI assistant"
+msgstr "Assistant IA"
+
+msgid "Open AI assistant"
+msgstr "Ouvrir l'assistant IA"
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Loading…"
+msgstr "Chargement…"
+
+msgid ""
+"Describe what you want in plain language. The copied prompt asks the AI to "
+"analyze your request first, then generate the right blocks."
+msgstr ""
+"Décrivez ce que vous voulez en langage simple. Le prompt copié demande à "
+"l'IA d'analyser votre demande d'abord, puis de générer les bons blocs."
+
+msgid "Apply mode"
+msgstr "Mode d'application"
+
+msgid "Auto — let AI decide (recommended)"
+msgstr "Auto — laisser l'IA décider (recommandé)"
+
+msgid "Add new section(s)"
+msgstr "Ajouter une ou plusieurs section(s)"
+
+msgid "Replace one section (type may change)"
+msgstr "Remplacer une section (le type peut changer)"
+
+msgid "Edit one section (same type)"
+msgstr "Modifier une section (même type)"
+
+msgid "Replace entire page body"
+msgstr "Remplacer tout le corps de la page"
+
+msgid "AI edit"
+msgstr "IA · modifier"
+
+msgid "AI replace"
+msgstr "IA · remplacer"
+
+msgid "Target section"
+msgstr "Section ciblée"
+
+msgid "What do you want?"
+msgstr "Que souhaitez-vous ?"
+
+msgid "Example: Add a hero section with a badge, title, and two CTA buttons"
+msgstr ""
+"Exemple : Ajouter une section héros avec un badge, un titre et deux boutons "
+"d'appel à l'action"
+
+msgid "Copy prompt"
+msgstr "Copier le prompt"
+
+msgid "Paste AI response"
+msgstr "Coller la réponse de l'IA"
+
+msgid ""
+"Choose how you want to work: the in-app agent (your LLM connection) or "
+"copy/paste with an external assistant."
+msgstr ""
+"Choisissez votre mode de travail : agent intégré (connexion LLM) ou copier/"
+"coller avec un assistant externe."
+
+msgid "In-app agent"
+msgstr "Agent intégré"
+
+msgid "External copy / paste"
+msgstr "Copier / coller externe"
+
+msgid ""
+"Uses your saved LLM connection to generate JSON and apply it to this page "
+"automatically."
+msgstr ""
+"Utilise votre connexion LLM enregistrée pour générer le JSON et l'appliquer "
+"automatiquement à cette page."
+
+msgid ""
+"Copy a full prompt to ChatGPT or another tool, then paste the JSON response "
+"here."
+msgstr ""
+"Copiez le prompt complet vers ChatGPT ou un autre outil, puis collez la "
+"réponse JSON ici."
+
+msgid "Your connections"
+msgstr "Vos connexions"
+
+msgid "Manage connections"
+msgstr "Gérer les connexions"
+
+msgid "Add connection"
+msgstr "Ajouter une connexion"
+
+msgid "Add at least one LLM connection before using the agent."
+msgstr "Ajoutez au moins une connexion LLM avant d'utiliser l'agent."
+
+msgid "Use connection"
+msgstr "Connexion à utiliser"
+
+msgid "LLM connection"
+msgstr "Connexion LLM"
+
+msgid "Generate and apply"
+msgstr "Générer et appliquer"
+
+msgid "Calling your LLM and applying blocks…"
+msgstr "Appel de votre LLM et application des blocs…"
+
+msgid ""
+"No LLM connection for your user. Add one in admin (LLM connections), or use "
+"Copy prompt with an external assistant."
+msgstr ""
+"Aucune connexion LLM pour votre utilisateur. Ajoutez-en une dans l'admin "
+"(connexions LLM), ou utilisez « Copier le prompt » avec un assistant externe."
+
+msgid "In-app LLM generation is not enabled."
+msgstr "La génération LLM intégrée n'est pas activée."
+
+msgid ""
+"No LLM connection found. Add one in Django admin under LLM connections."
+msgstr ""
+"Aucune connexion LLM trouvée. Ajoutez-en une dans l'admin Django (connexions "
+"LLM)."
+
+msgid "Generation failed: %(detail)s"
+msgstr "Échec de la génération : %(detail)s"
+
+msgid "Connection id must be an integer."
+msgstr "L'identifiant de connexion doit être un entier."
+
+msgid "You must be signed in."
+msgstr "Vous devez être connecté."
+
+msgid "Please describe what you want."
+msgstr "Veuillez décrire ce que vous voulez."
+
+msgid "Please choose a target section."
+msgstr "Veuillez choisir une section cible."
+
+msgid "Prompt copied to clipboard."
+msgstr "Prompt copié dans le presse-papiers."
+
+msgid "Could not copy prompt to clipboard."
+msgstr "Impossible de copier le prompt dans le presse-papiers."
+
+msgid "Save the page first before applying AI blocks."
+msgstr "Enregistrez d'abord la page avant d'appliquer les blocs IA."
+
+msgid "Save at least one body section before targeting a specific section."
+msgstr ""
+"Enregistrez au moins une section du corps avant de cibler une section "
+"précise."
+
+msgid "Could not read from clipboard."
+msgstr "Impossible de lire le presse-papiers."
+
+msgid "Clipboard is empty."
+msgstr "Le presse-papiers est vide."
+
+msgid "Applying blocks..."
+msgstr "Application des blocs..."
+
+msgid "Request failed."
+msgstr "Échec de la requête."
+
+msgid "Reloading page... Publish to make them live on the site."
+msgstr ""
+"Rechargement de la page... Publiez pour les rendre visibles sur le site."
+
+msgid ""
+"AI analyzes your request, picks append/edit/replace_section/replace, and "
+"chooses the right block type."
+msgstr ""
+"L'IA analyse votre demande, choisit ajouter/modifier/remplacer section/"
+"remplacer tout, et sélectionne le bon type de bloc."
+
+msgid "Keeps current sections and adds new ones at the end."
+msgstr "Conserve les sections actuelles et en ajoute à la fin."
+
+msgid "Replaces one section. Use when the new layout needs a different block type."
+msgstr ""
+"Remplace une section. Utilisez lorsque la nouvelle mise en page nécessite un "
+"type de bloc différent."
+
+msgid "Updates one section without changing its block type."
+msgstr "Met à jour une section sans changer son type de bloc."
+
+msgid "Removes all current sections and replaces them with the AI output."
+msgstr "Supprime toutes les sections actuelles et les remplace par la sortie IA."
+
+msgid "blocks applied."
+msgstr "blocs appliqués."
+
+msgid "section(s) added."
+msgstr "section(s) ajoutée(s)."
+
+msgid "section replaced."
+msgstr "section remplacée."
+
+msgid "section updated."
+msgstr "section mise à jour."
+
+msgid "page body replaced."
+msgstr "corps de la page remplacé."
+
+msgid "Invalid JSON"
+msgstr "JSON invalide"
+
+msgid "Page id is required."
+msgstr "L'identifiant de la page est requis."
+
+msgid "AI response is empty."
+msgstr "La réponse IA est vide."
+
+msgid "Unknown mode: %(mode)s"
+msgstr "Mode inconnu : %(mode)s"
+
+msgid "Section index is required for this mode."
+msgstr "L'index de section est requis pour ce mode."
+
+msgid "Section index must be an integer."
+msgstr "L'index de section doit être un entier."
+
+msgid "Could not apply blocks: %(detail)s"
+msgstr "Impossible d'appliquer les blocs : %(detail)s"
+
+msgid "AI generation"
+msgstr "Génération IA"

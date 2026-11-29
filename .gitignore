@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+.venv/
+.env
+
+# Local pytest harness (not part of the published package)
+tests_project/testapp/
+media/
+original_images/

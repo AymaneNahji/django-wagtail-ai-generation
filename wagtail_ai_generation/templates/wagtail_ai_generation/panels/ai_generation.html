@@ -1,0 +1,312 @@
+{% load i18n %}
+
+{{ ai_generation_output_format|json_script:"ai-generation-output-format" }}
+{{ ai_generation_content_rules|json_script:"ai-generation-content-rules" }}
+{{ ai_generation_nested_rules|json_script:"ai-generation-nested-rules" }}
+{{ ai_generation_block_examples|json_script:"ai-generation-block-examples" }}
+{{ ai_generation_workflow|json_script:"ai-generation-workflow" }}
+{{ ai_generation_block_guide|json_script:"ai-generation-block-guide" }}
+{{ ai_generation_mode_instructions|json_script:"ai-generation-mode-instructions" }}
+{{ ai_generation_schema|json_script:"ai-generation-schema" }}
+{{ current_body_json|json_script:"ai-generation-current-body" }}
+{{ current_body_sections|json_script:"ai-generation-current-sections" }}
+
+<div
+    class="ai-generation-panel"
+    data-ai-generation-url="{{ ai_generation_url }}"
+    data-page-id="{{ page_id|default:'' }}"
+>
+    <p class="help-block help-info">{% trans "Describe what you want in plain language. The copied prompt asks the AI to analyze your request first, then generate the right blocks." %}</p>
+
+    <div class="field">
+        <label class="field__label" for="ai-generation-mode">{% trans "Apply mode" %}</label>
+        <div class="field__input">
+            <select id="ai-generation-mode" class="ai-generation-panel__mode">
+                <option value="auto">{% trans "Auto — let AI decide (recommended)" %}</option>
+                <option value="append">{% trans "Add new section(s)" %}</option>
+                <option value="replace_section">{% trans "Replace one section (type may change)" %}</option>
+                <option value="edit">{% trans "Edit one section (same type)" %}</option>
+                <option value="replace">{% trans "Replace entire page body" %}</option>
+            </select>
+        </div>
+        <p class="help-block help-info ai-generation-panel__mode-help" id="ai-generation-mode-help"></p>
+    </div>
+
+    <div class="field ai-generation-panel__section-field" id="ai-generation-section-field" hidden>
+        <label class="field__label" for="ai-generation-target-section">{% trans "Target section" %}</label>
+        <div class="field__input">
+            <select id="ai-generation-target-section" class="ai-generation-panel__section"></select>
+        </div>
+    </div>
+
+    <div class="field">
+        <label class="field__label" for="ai-generation-user-request">{% trans "What do you want?" %}</label>
+        <div class="field__input">
+            <textarea
+                id="ai-generation-user-request"
+                class="ai-generation-panel__request"
+                rows="3"
+                placeholder="{% trans 'Example: Add a hero section with a badge, title, and two CTA buttons' %}"
+            ></textarea>
+        </div>
+    </div>
+
+    <div class="ai-generation-panel__actions">
+        <button type="button" class="button button-secondary" id="ai-generation-copy-prompt">
+            {% trans "Copy prompt" %}
+        </button>
+        <button type="button" class="button" id="ai-generation-paste-send">
+            {% trans "Paste AI response" %}
+        </button>
+    </div>
+
+    <p class="help-block ai-generation-panel__status" id="ai-generation-status" hidden></p>
+</div>
+
+<script>
+(function () {
+    const outputFormatEl = document.getElementById("ai-generation-output-format");
+    const contentRulesEl = document.getElementById("ai-generation-content-rules");
+    const nestedRulesEl = document.getElementById("ai-generation-nested-rules");
+    const blockExamplesEl = document.getElementById("ai-generation-block-examples");
+    const workflowEl = document.getElementById("ai-generation-workflow");
+    const blockGuideEl = document.getElementById("ai-generation-block-guide");
+    const modeInstructionsEl = document.getElementById("ai-generation-mode-instructions");
+    const schemaEl = document.getElementById("ai-generation-schema");
+    const currentBodyEl = document.getElementById("ai-generation-current-body");
+    const currentSectionsEl = document.getElementById("ai-generation-current-sections");
+
+    const OUTPUT_FORMAT = outputFormatEl ? JSON.parse(outputFormatEl.textContent) : "";
+    const CONTENT_RULES = contentRulesEl ? JSON.parse(contentRulesEl.textContent) : "";
+    const NESTED_RULES = nestedRulesEl ? JSON.parse(nestedRulesEl.textContent) : "";
+    const BLOCK_EXAMPLES = blockExamplesEl ? JSON.parse(blockExamplesEl.textContent) : "";
+    const WORKFLOW = workflowEl ? JSON.parse(workflowEl.textContent) : "";
+    const BLOCK_GUIDE = blockGuideEl ? JSON.parse(blockGuideEl.textContent) : "";
+    const MODE_INSTRUCTIONS = modeInstructionsEl ? JSON.parse(modeInstructionsEl.textContent) : {};
+    const SCHEMA = schemaEl ? JSON.stringify(JSON.parse(schemaEl.textContent)) : "";
+    const CURRENT_BODY = currentBodyEl ? JSON.parse(currentBodyEl.textContent) : [];
+    const CURRENT_SECTIONS = currentSectionsEl ? JSON.parse(currentSectionsEl.textContent) : [];
+
+    const panel = document.currentScript.previousElementSibling;
+    const modeSelect = panel.querySelector("#ai-generation-mode");
+    const sectionField = panel.querySelector("#ai-generation-section-field");
+    const sectionSelect = panel.querySelector("#ai-generation-target-section");
+    const modeHelpEl = panel.querySelector("#ai-generation-mode-help");
+    const requestInput = panel.querySelector("#ai-generation-user-request");
+    const url = panel.dataset.aiGenerationUrl;
+    const pageId = panel.dataset.pageId;
+    const statusEl = panel.querySelector("#ai-generation-status");
+
+    const MODE_HELP = {
+        auto: "{% trans 'AI analyzes your request, picks append/edit/replace_section/replace, and chooses the right block type.' %}",
+        append: "{% trans 'Keeps current sections and adds new ones at the end.' %}",
+        replace_section: "{% trans 'Replaces one section. Use when the new layout needs a different block type.' %}",
+        edit: "{% trans 'Updates one section without changing its block type.' %}",
+        replace: "{% trans 'Removes all current sections and replaces them with the AI output.' %}",
+    };
+
+    function getCsrfToken() {
+        const input = document.querySelector("[name=csrfmiddlewaretoken]");
+        return input ? input.value : "";
+    }
+
+    function setStatus(message, isError) {
+        statusEl.textContent = message;
+        statusEl.hidden = !message;
+        statusEl.classList.toggle("help-warning", Boolean(isError));
+        statusEl.classList.toggle("help-info", !isError);
+    }
+
+    function buildSectionCatalog() {
+        if (!CURRENT_SECTIONS.length) {
+            return "Section catalog: (empty page — use append or replace)";
+        }
+
+        return [
+            "Section catalog (0-based index):",
+            ...CURRENT_SECTIONS.map(function (section) {
+                return `- #${section.index}: ${section.label} [type=${section.type}]`;
+            }),
+        ].join("\n");
+    }
+
+    function populateSectionSelect() {
+        sectionSelect.innerHTML = "";
+
+        CURRENT_SECTIONS.forEach(function (section) {
+            const option = document.createElement("option");
+            option.value = String(section.index);
+            option.textContent = `#${section.index + 1} - ${section.label} (${section.type})`;
+            sectionSelect.appendChild(option);
+        });
+    }
+
+    function getSelectedSection() {
+        const targetIndex = Number(sectionSelect.value);
+        return CURRENT_SECTIONS.find(function (section) {
+            return section.index === targetIndex;
+        });
+    }
+
+    function updateModeUi() {
+        const mode = modeSelect.value;
+        modeHelpEl.textContent = MODE_HELP[mode] || "";
+
+        const needsSection = mode === "edit" || mode === "replace_section";
+        sectionField.hidden = !needsSection;
+
+        if (needsSection && !CURRENT_SECTIONS.length) {
+            modeSelect.value = CURRENT_BODY.length ? "auto" : "replace";
+            setStatus("{% trans 'Save at least one body section before targeting a specific section.' %}", true);
+            updateModeUi();
+            return;
+        }
+
+        ["edit", "replace_section"].forEach(function (modeName) {
+            const option = modeSelect.querySelector(`option[value="${modeName}"]`);
+            if (option) {
+                option.disabled = !CURRENT_SECTIONS.length;
+            }
+        });
+    }
+
+    function buildPrompt(userRequest) {
+        const mode = modeSelect.value;
+        const parts = [
+            OUTPUT_FORMAT,
+            CONTENT_RULES,
+            NESTED_RULES,
+            BLOCK_EXAMPLES,
+            WORKFLOW,
+            BLOCK_GUIDE,
+            `Schema:\n${SCHEMA}`,
+            buildSectionCatalog(),
+        ];
+
+        if (CURRENT_BODY.length) {
+            parts.push(`Current page body:\n${JSON.stringify(CURRENT_BODY, null, 2)}`);
+        }
+
+        if (mode === "auto") {
+            parts.push(
+                "Mode: auto. Analyze the request and choose the best action yourself. " +
+                "Do not blindly follow a pre-selected section if the user intent points elsewhere."
+            );
+        } else {
+            parts.push(MODE_INSTRUCTIONS[mode] || "");
+            const section = getSelectedSection();
+            if ((mode === "edit" || mode === "replace_section") && section) {
+                parts.push(`Selected section #${section.index} (type: ${section.type}).`);
+            }
+        }
+
+        parts.push(`User request: ${userRequest.trim()}`);
+        return parts.filter(Boolean).join("\n\n");
+    }
+
+    populateSectionSelect();
+    updateModeUi();
+    modeSelect.addEventListener("change", function () {
+        setStatus("", false);
+        updateModeUi();
+    });
+
+    panel.querySelector("#ai-generation-copy-prompt").addEventListener("click", async function () {
+        const userRequest = requestInput.value.trim();
+        if (!userRequest) {
+            setStatus("{% trans 'Please describe what you want.' %}", true);
+            requestInput.focus();
+            return;
+        }
+
+        const mode = modeSelect.value;
+        if ((mode === "edit" || mode === "replace_section") && !getSelectedSection()) {
+            setStatus("{% trans 'Please choose a target section.' %}", true);
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(buildPrompt(userRequest));
+            setStatus("{% trans 'Prompt copied to clipboard.' %}", false);
+        } catch (error) {
+            setStatus(error.message || "{% trans 'Could not copy prompt to clipboard.' %}", true);
+        }
+    });
+
+    panel.querySelector("#ai-generation-paste-send").addEventListener("click", async function () {
+        if (!pageId) {
+            setStatus("{% trans 'Save the page first before applying AI blocks.' %}", true);
+            return;
+        }
+
+        const mode = modeSelect.value;
+        let targetIndex = null;
+
+        if (mode === "edit" || mode === "replace_section") {
+            const section = getSelectedSection();
+            if (!section) {
+                setStatus("{% trans 'Please choose a target section.' %}", true);
+                return;
+            }
+            targetIndex = section.index;
+        }
+
+        let content;
+
+        try {
+            content = await navigator.clipboard.readText();
+        } catch (error) {
+            setStatus("{% trans 'Could not read from clipboard.' %}", true);
+            return;
+        }
+
+        if (!content.trim()) {
+            setStatus("{% trans 'Clipboard is empty.' %}", true);
+            return;
+        }
+
+        setStatus("{% trans 'Applying blocks...' %}", false);
+
+        try {
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCsrfToken(),
+                },
+                body: JSON.stringify({
+                    page_id: Number(pageId),
+                    content: content,
+                    mode: mode,
+                    target_index: targetIndex,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "{% trans 'Request failed.' %}");
+            }
+
+            const modeMessages = {
+                auto: "{% trans 'blocks applied.' %}",
+                append: "{% trans 'section(s) added.' %}",
+                replace_section: "{% trans 'section replaced.' %}",
+                edit: "{% trans 'section updated.' %}",
+                replace: "{% trans 'page body replaced.' %}",
+            };
+
+            const analysisPrefix = data.analysis ? `${data.analysis} ` : "";
+            setStatus(
+                `${analysisPrefix}${data.block_count} ${modeMessages[data.mode] || modeMessages.auto} {% trans "Reloading page... Publish to make them live on the site." %}`,
+                false
+            );
+            window.setTimeout(function () {
+                window.location.reload();
+            }, 1200);
+        } catch (error) {
+            setStatus(error.message || "{% trans 'Request failed.' %}", true);
+        }
+    });
+})();
+</script>

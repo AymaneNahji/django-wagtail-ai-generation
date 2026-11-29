@@ -1,0 +1,232 @@
+# Arabic translations for wagtail_ai_generation.
+# Copyright (C) 2026
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: wagtail_ai_generation\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "AI assistant"
+msgstr "مساعد الذكاء الاصطناعي"
+
+msgid "Open AI assistant"
+msgstr "فتح مساعد الذكاء الاصطناعي"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Loading…"
+msgstr "جاري التحميل…"
+
+msgid ""
+"Describe what you want in plain language. The copied prompt asks the AI to "
+"analyze your request first, then generate the right blocks."
+msgstr ""
+"صف ما تريده بلغة بسيطة. يطلب النص المنسوخ من الذكاء الاصطناعي تحليل طلبك "
+"أولاً، ثم إنشاء الكتل المناسبة."
+
+msgid "Apply mode"
+msgstr "وضع التطبيق"
+
+msgid "Auto — let AI decide (recommended)"
+msgstr "تلقائي — يقرر الذكاء الاصطناعي (موصى به)"
+
+msgid "Add new section(s)"
+msgstr "إضافة قسم أو أقسام جديدة"
+
+msgid "Replace one section (type may change)"
+msgstr "استبدال قسم واحد (قد يتغير النوع)"
+
+msgid "Edit one section (same type)"
+msgstr "تعديل قسم واحد (نفس النوع)"
+
+msgid "Replace entire page body"
+msgstr "استبدال محتوى الصفحة بالكامل"
+
+msgid "AI edit"
+msgstr "ذكاء · تعديل"
+
+msgid "AI replace"
+msgstr "ذكاء · استبدال"
+
+msgid "Target section"
+msgstr "القسم المستهدف"
+
+msgid "What do you want?"
+msgstr "ماذا تريد؟"
+
+msgid "Example: Add a hero section with a badge, title, and two CTA buttons"
+msgstr "مثال: إضافة قسم بطل مع شارة وعنوان وزرّي دعوة للإجراء"
+
+msgid "Copy prompt"
+msgstr "نسخ الموجّه"
+
+msgid "Paste AI response"
+msgstr "لصق رد الذكاء الاصطناعي"
+
+msgid ""
+"Choose how you want to work: the in-app agent (your LLM connection) or "
+"copy/paste with an external assistant."
+msgstr ""
+"اختر طريقة العمل: الوكيل المدمج (اتصال LLM) أو النسخ واللصق مع مساعد خارجي."
+
+msgid "In-app agent"
+msgstr "وكيل مدمج"
+
+msgid "External copy / paste"
+msgstr "نسخ ولصق خارجي"
+
+msgid ""
+"Uses your saved LLM connection to generate JSON and apply it to this page "
+"automatically."
+msgstr ""
+"يستخدم اتصال LLM المحفوظ لإنشاء JSON وتطبيقه على هذه الصفحة تلقائيًا."
+
+msgid ""
+"Copy a full prompt to ChatGPT or another tool, then paste the JSON response "
+"here."
+msgstr ""
+"انسخ الموجّه الكامل إلى ChatGPT أو أداة أخرى، ثم الصق رد JSON هنا."
+
+msgid "Your connections"
+msgstr "اتصالاتك"
+
+msgid "Manage connections"
+msgstr "إدارة الاتصالات"
+
+msgid "Add connection"
+msgstr "إضافة اتصال"
+
+msgid "Add at least one LLM connection before using the agent."
+msgstr "أضف اتصال LLM واحدًا على الأقل قبل استخدام الوكيل."
+
+msgid "Use connection"
+msgstr "الاتصال المستخدم"
+
+msgid "LLM connection"
+msgstr "اتصال LLM"
+
+msgid "Generate and apply"
+msgstr "إنشاء وتطبيق"
+
+msgid "Calling your LLM and applying blocks…"
+msgstr "جارٍ استدعاء LLM وتطبيق الكتل…"
+
+msgid ""
+"No LLM connection for your user. Add one in admin (LLM connections), or use "
+"Copy prompt with an external assistant."
+msgstr ""
+"لا يوجد اتصال LLM لمستخدمك. أضف واحدًا في الإدارة (اتصالات LLM)، أو استخدم "
+"«نسخ الموجّه» مع مساعد خارجي."
+
+msgid "In-app LLM generation is not enabled."
+msgstr "التوليد عبر LLM داخل التطبيق غير مفعّل."
+
+msgid ""
+"No LLM connection found. Add one in Django admin under LLM connections."
+msgstr ""
+"لم يتم العثور على اتصال LLM. أضف اتصالًا في إدارة Django تحت اتصالات LLM."
+
+msgid "Generation failed: %(detail)s"
+msgstr "فشل التوليد: %(detail)s"
+
+msgid "Connection id must be an integer."
+msgstr "يجب أن يكون معرّف الاتصال عددًا صحيحًا."
+
+msgid "You must be signed in."
+msgstr "يجب تسجيل الدخول."
+
+msgid "Please describe what you want."
+msgstr "يرجى وصف ما تريده."
+
+msgid "Please choose a target section."
+msgstr "يرجى اختيار قسم مستهدف."
+
+msgid "Prompt copied to clipboard."
+msgstr "تم نسخ الموجّه إلى الحافظة."
+
+msgid "Could not copy prompt to clipboard."
+msgstr "تعذّر نسخ الموجّه إلى الحافظة."
+
+msgid "Save the page first before applying AI blocks."
+msgstr "احفظ الصفحة أولاً قبل تطبيق كتل الذكاء الاصطناعي."
+
+msgid "Save at least one body section before targeting a specific section."
+msgstr "احفظ قسماً واحداً على الأقل من المحتوى قبل استهداف قسم محدد."
+
+msgid "Could not read from clipboard."
+msgstr "تعذّر القراءة من الحافظة."
+
+msgid "Clipboard is empty."
+msgstr "الحافظة فارغة."
+
+msgid "Applying blocks..."
+msgstr "جاري تطبيق الكتل..."
+
+msgid "Request failed."
+msgstr "فشل الطلب."
+
+msgid "Reloading page... Publish to make them live on the site."
+msgstr "جاري إعادة تحميل الصفحة... انشر لتظهر التغييرات على الموقع."
+
+msgid ""
+"AI analyzes your request, picks append/edit/replace_section/replace, and "
+"chooses the right block type."
+msgstr ""
+"يحلل الذكاء الاصطناعي طلبك، ويختار الإضافة/التعديل/استبدال قسم/الاستبدال "
+"الكامل، ويحدد نوع الكتلة المناسب."
+
+msgid "Keeps current sections and adds new ones at the end."
+msgstr "يبقي الأقسام الحالية ويضيف أقساماً جديدة في النهاية."
+
+msgid "Replaces one section. Use when the new layout needs a different block type."
+msgstr "يستبدل قسماً واحداً. استخدمه عندما يتطلب التصميم الجديد نوع كتلة مختلفاً."
+
+msgid "Updates one section without changing its block type."
+msgstr "يحدّث قسماً واحداً دون تغيير نوع الكتلة."
+
+msgid "Removes all current sections and replaces them with the AI output."
+msgstr "يزيل جميع الأقسام الحالية ويستبدلها بمخرجات الذكاء الاصطناعي."
+
+msgid "blocks applied."
+msgstr "تم تطبيق الكتل."
+
+msgid "section(s) added."
+msgstr "تمت إضافة قسم/أقسام."
+
+msgid "section replaced."
+msgstr "تم استبدال القسم."
+
+msgid "section updated."
+msgstr "تم تحديث القسم."
+
+msgid "page body replaced."
+msgstr "تم استبدال محتوى الصفحة."
+
+msgid "Invalid JSON"
+msgstr "JSON غير صالح"
+
+msgid "Page id is required."
+msgstr "معرّف الصفحة مطلوب."
+
+msgid "AI response is empty."
+msgstr "رد الذكاء الاصطناعي فارغ."
+
+msgid "Unknown mode: %(mode)s"
+msgstr "وضع غير معروف: %(mode)s"
+
+msgid "Section index is required for this mode."
+msgstr "فهرس القسم مطلوب لهذا الوضع."
+
+msgid "Section index must be an integer."
+msgstr "يجب أن يكون فهرس القسم عدداً صحيحاً."
+
+msgid "Could not apply blocks: %(detail)s"
+msgstr "تعذّر تطبيق الكتل: %(detail)s"
+
+msgid "AI generation"
+msgstr "توليد بالذكاء الاصطناعي"

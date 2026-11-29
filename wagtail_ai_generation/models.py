@@ -1,0 +1,1 @@
+# No database models — panel, views, and prompt helpers only.
