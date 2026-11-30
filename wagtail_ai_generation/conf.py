@@ -20,8 +20,6 @@ from .stream_fields import (
 __all__ = [
     "get_block_examples",
     "get_ai_generation_url_name",
-    "get_llm_app_label",
-    "is_llm_app_enabled",
     "use_llms_integration",
     "is_ai_page_instance",
     "get_body_field_name",
@@ -131,26 +129,8 @@ def get_ai_generation_url_name() -> str:
     return getattr(settings, "WAGTAIL_AI_GENERATION_URL_NAME", "ai_generation")
 
 
-def get_llm_app_label() -> str:
-    """
-    Django app label that powers in-admin LLM connections (default: ``llms``).
-
-    Set to ``None`` or ``""`` to disable the in-app agent while keeping copy/paste.
-    """
-    value = getattr(settings, "WAGTAIL_AI_GENERATION_LLMS_APP", "llms")
-    if value is None:
-        return ""
-    return str(value).strip()
-
-
-def is_llm_app_enabled() -> bool:
-    """In-app agent is on when the configured app label is installed."""
-    label = get_llm_app_label()
-    if not label:
-        return False
-    return apps.is_installed(label)
-
-
 def use_llms_integration() -> bool:
-    """Alias for :func:`is_llm_app_enabled`."""
-    return is_llm_app_enabled()
+    """Whether the in-app agent is configured (:setting:`WAGTAIL_AI_GENERATION_LLM_ENABLED` + hooks)."""
+    from .llm_integration import is_llms_integration_enabled
+
+    return is_llms_integration_enabled()

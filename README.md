@@ -1,34 +1,33 @@
 # django-wagtail-ai-generation
 
-Portable Django library: **floating AI assistant** on Wagtail page edit — copy/paste prompts with a **live JSON schema** from your StreamFields, or optional in-app LLM when you install a companion app (e.g. `llms`).
+**A floating AI assistant for the Wagtail page editor** — generate StreamField content with a live JSON schema, paste results from any LLM, or wire your own model for one-click **Generate & apply**.
 
-**Author:** Aymane Nahji
+Portable Django package · MIT · by [Aymane Nahji](mailto:aymanenahjidev@gmail.com)
 
-## Zero configuration
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![Django 5+](https://img.shields.io/badge/django-5%2B-092e20.svg)](https://www.djangoproject.com/)
+[![Wagtail 6+](https://img.shields.io/badge/wagtail-6%2B-007d7e.svg)](https://wagtail.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-After adding the app to `INSTALLED_APPS`, you **do not** set a page model or StreamField name in Django settings.
+---
 
-- The assistant uses **the page you are editing** (concrete `Page` subclass).
-- It discovers **every `StreamField`** on that model.
-- **One field:** used automatically. **Several:** bubble picker + per-field schema/apply.
-- Prompt **content rules** and **minimal shape examples** follow the schema on **that** page (plain `RichTextBlock` → `rich_text` string, not `text_en`/`text_fr`/`text_ar` unless your blocks are localized).
+## Why this package
 
-No `WAGTAIL_AI_GENERATION_PAGE_MODEL` or `WAGTAIL_AI_GENERATION_BODY_FIELD` is required — see in-app README for optional limits.
+Editors stay inside Wagtail. The assistant inspects **the page you are editing** and every **`StreamField`** on that model, then builds prompts that match **your** block types — `CharBlock`, `RichTextBlock`, localized structs, images, Lucide icons, and more.
 
-## Requirements
+| Mode | Setup | Best for |
+|------|--------|----------|
+| **Copy & paste** | `pip install` + `INSTALLED_APPS` | Teams using ChatGPT, Claude, or any external tool |
+| **In-app agent** | `WAGTAIL_AI_GENERATION_LLM_ENABLED` + your hook callables | One-click generation inside the admin bubble |
 
-- Python 3.11+
-- Django 5+, Wagtail 6+
-- Pillow (image import from URLs in AI JSON)
+No page model name, no hard-coded `body` field, no LLM API keys in settings unless you opt in.
 
-Optional: **django-wagtail-icon-chooser** so `IconChooserBlock` fields appear as `lucide_icon` in the schema.
+---
 
-## Install
+## Quick start
 
 ```bash
 pip install django-wagtail-ai-generation
-# or from a checkout:
-pip install /path/to/django-wagtail-ai-generation
 ```
 
 ```python
@@ -39,33 +38,79 @@ INSTALLED_APPS = [
 ]
 ```
 
-Expose StreamFields with `FieldPanel` (or panels Wagtail renders in the editor). The bubble appears when the user can edit the page and the model has at least one StreamField.
+Expose your stream fields with a normal `FieldPanel`. If the user can edit the page and the model has at least one `StreamField`, the bubble appears automatically — **no extra panel required**.
 
-## Features
+For **tests or copy/paste-only** deployments:
 
-- Per-block **AI edit** / **AI replace** on each stream in the editor.
-- External workflow: copy prompt → any LLM → paste JSON to apply.
-- Schema bundle: block types, field types (`str`, `rich_text`, `localized`, `image`, …), minimal examples.
-- Optional in-app agent when `WAGTAIL_AI_GENERATION_LLMS_APP` points at an installed connections app.
+```python
+WAGTAIL_AI_GENERATION_LLM_ENABLED = False  # default
+```
 
-## API (Wagtail admin, staff + CSRF)
+---
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| GET | `…/ai-generation/context/?page_id=&stream_field=` | Context + schema for one StreamField |
-| POST | `…/ai-generation/` | Apply pasted AI JSON (`stream_field_name` in body) |
-| POST | `…/ai-generation/run/` | LLM generate + apply (when LLM app enabled) |
+## What you get
 
-`stream_field` / `stream_field_name` is the **model attribute name** of the StreamField (discovered server-side).
+- **Floating assistant** on page edit — schema-aware prompts and JSON apply in one place.
+- **Per-block actions** — **AI edit** and **AI replace** on each stream block (alongside your other block actions).
+- **Live schema bundle** — minimal shape examples derived from block types on the current page.
+- **Image helpers** — optional download of placeholder image URLs into Wagtail `Image` records (requires Pillow).
+- **Translations** — admin strings packaged for English, French, and Arabic.
+- **Strict optional LLM wiring** — when the agent is enabled, missing hooks fail fast at startup with actionable `ImproperlyConfigured` messages.
 
-## Preferred AI output
+Pair with **[django-wagtail-icon-chooser](https://github.com/AymaneNahji/django-wagtail-icon-chooser)** so `IconChooserBlock` values appear as `lucide_icon` in generated JSON.
 
-```json
-{
-  "analysis": { "action": "append", "target_index": null, "summary": "..." },
-  "blocks": [{ "type": "title_description", "value": { "title": "Hello", "description": "<p>…</p>" } }]
+---
+
+## Optional in-app LLM
+
+Enable only when you want a **Generate and apply** tab in the bubble:
+
+```python
+WAGTAIL_AI_GENERATION_LLM_ENABLED = True
+
+WAGTAIL_AI_GENERATION_LLM_HOOKS = {
+    "agent_context": "myapp.llm.agent_context",
+    "get_connection": "myapp.llm.get_connection",
+    "run_completion": "myapp.llm.run_completion",
+    "connection_not_found_exception": "myapp.llm.NoConnection",
+    "admin_url_names": {
+        "list": "myapp:connection_list",
+        "create": "myapp:connection_create",
+        "api": "myapp:connection_api",
+        "setCurrentModel": "myapp:connection_set_model",
+    },
+    # "connection_summary": "myapp.llm.connection_summary",  # optional
 }
 ```
+
+Every hook must be set explicitly — there is **no** automatic coupling to a companion app. Reference callables you can delegate to: `wagtail_ai_generation.llm_defaults.run_litellm_completion` and `.connection_summary`.
+
+Hook contract, settings tables, and schema notes: **[wagtail_ai_generation/README.md](wagtail_ai_generation/README.md)**.
+
+---
+
+## Requirements
+
+| Dependency | Version |
+|------------|---------|
+| Python | 3.11+ |
+| Django | 5.0+ |
+| Wagtail | 6.0+ |
+| Pillow | 10.0+ (image URLs in AI JSON) |
+
+---
+
+## Admin API (staff + CSRF)
+
+| Method | Path | When |
+|--------|------|------|
+| `GET` | `…/ai-generation/context/` | Page has StreamFields |
+| `POST` | `…/ai-generation/` | Apply pasted JSON |
+| `POST` | `…/ai-generation/run/` | `LLM_ENABLED` and valid hooks |
+
+Paths are under your Wagtail admin URL prefix.
+
+---
 
 ## Develop & test
 
@@ -74,9 +119,20 @@ pip install -e ".[dev]"
 PYTHONPATH=. DJANGO_SETTINGS_MODULE=tests_project.settings python -m django test wagtail_ai_generation
 ```
 
-## More detail
+The bundled test project keeps `WAGTAIL_AI_GENERATION_LLM_ENABLED = False` so the suite runs without a connections backend.
 
-Integration, optional settings, schema types, i18n, security: [wagtail_ai_generation/README.md](wagtail_ai_generation/README.md).
+---
+
+## Wagtail toolkit
+
+Built to compose with the rest of the stack:
+
+| Package | Role |
+|---------|------|
+| [django-wagtail-blocks-exchange](https://github.com/AymaneNahji/django-wagtail-blocks-exchange) | Copy blocks across pages and StreamFields |
+| [django-wagtail-icon-chooser](https://github.com/AymaneNahji/django-wagtail-icon-chooser) | Lucide icon picker; AI schema type `lucide_icon` |
+
+---
 
 ## License
 

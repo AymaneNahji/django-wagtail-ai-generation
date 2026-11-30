@@ -9,7 +9,7 @@ from wagtail.admin.staticfiles import versioned_static
 from . import views
 from .conf import get_body_field_name
 from .i18n import build_messages_for_active_locale, build_messages_for_all_locales
-from .llms_bridge import is_llms_integration_enabled
+from .llm_integration import get_admin_url_names, is_llms_integration_enabled
 
 
 @hooks.register("register_admin_urls")
@@ -47,13 +47,19 @@ def insert_ai_bubble_js():
     }
     if is_llms_integration_enabled():
         config["runUrl"] = reverse("ai_generation_run")
-        try:
-            config["connectionsListUrl"] = reverse("llm_connections:list")
-            config["connectionsCreateUrl"] = reverse("llm_connections:create")
-            config["connectionsApiUrl"] = reverse("llm_connections:api")
-            config["setCurrentModelUrl"] = reverse("llm_connections:set_current_model")
-        except Exception:
-            pass
+        for js_key, url_name in (
+            ("connectionsListUrl", "list"),
+            ("connectionsCreateUrl", "create"),
+            ("connectionsApiUrl", "api"),
+            ("setCurrentModelUrl", "setCurrentModel"),
+        ):
+            url_name_resolved = get_admin_url_names().get(url_name)
+            if not url_name_resolved:
+                continue
+            try:
+                config[js_key] = reverse(url_name_resolved)
+            except Exception:
+                pass
 
     return format_html(
         '<script>window.wagtailAiGenerationConfig = {};</script>'

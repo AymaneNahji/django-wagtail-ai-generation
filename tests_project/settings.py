@@ -46,6 +46,6 @@ STATIC_URL = "/static/"
 MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-WAGTAIL_AI_GENERATION_PAGE_MODEL = "wagtail_ai_generation_testapp.AiGenerationTestPage"
-WAGTAIL_AI_GENERATION_BODY_FIELD = "body"
-WAGTAIL_AI_GENERATION_LLMS_APP = ""
+# Optional test restrictors (not required for real projects):
+# WAGTAIL_AI_GENERATION_PAGE_MODEL = "wagtail_ai_generation_testapp.AiGenerationTestPage"
+WAGTAIL_AI_GENERATION_LLM_ENABLED = False

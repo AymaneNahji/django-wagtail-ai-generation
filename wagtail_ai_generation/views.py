@@ -18,10 +18,12 @@ from .ai_body import (
 )
 from .ai_prompt import build_ai_generation_prompt
 from .context import build_ai_generation_context
-from .llms_bridge import (
+from .llm_integration import (
+    get_connection_not_found_exception,
     is_llms_integration_enabled,
     resolve_user_connection,
     run_chat_completion,
+    summarize_connection,
 )
 from .stream_fields import get_editable_page, resolve_stream_field_name
 
@@ -215,7 +217,7 @@ def ai_generation_run_view(request):
                 target_type = section.get("type")
                 break
 
-    from llms.models import LlmConnection
+    connection_not_found = get_connection_not_found_exception()
 
     try:
         prompt = build_ai_generation_prompt(
@@ -247,7 +249,7 @@ def ai_generation_run_view(request):
             target_index=target_index,
             stream_field_name=field_name,
         )
-    except LlmConnection.DoesNotExist:
+    except connection_not_found:
         return JsonResponse(
             {
                 "error": _(
@@ -276,15 +278,6 @@ def ai_generation_run_view(request):
         {
             "success": True,
             **result,
-            "connection": {
-                "id": connection.pk,
-                "label": connection.display_label,
-                "currentModelId": connection.current_llm_model_id,
-                "model": (
-                    connection.current_llm_model.litellm_model
-                    if connection.current_llm_model_id
-                    else None
-                ),
-            },
+            "connection": summarize_connection(connection),
         }
     )

@@ -1,6 +1,6 @@
 # wagtail_ai_generation
 
-Self-contained Wagtail app that adds a **floating AI assistant bubble** on page edit: copy a prompt (with live JSON schema from your `StreamField`), paste an external LLM response, or—when the optional **`llms`** app is installed—pick a connection and **generate & apply** in one step.
+Self-contained Wagtail app that adds a **floating AI assistant bubble** on page edit: copy a prompt (with live JSON schema from your `StreamField`), paste an external LLM response, or—with **`WAGTAIL_AI_GENERATION_LLM_ENABLED`** and your own hooks—**generate & apply** in one step.
 
 All runtime code lives in this package:
 
@@ -15,7 +15,10 @@ All runtime code lives in this package:
 | `ai_prompt.py` | Prompt text, schema builder, block examples |
 | `ai_images.py` | Download placeholder URLs into Wagtail images |
 | `stream_fields.py` | Discover StreamFields on the edited page |
-| `conf.py` | Optional limits, block examples, LLM app label |
+| `conf.py` | Optional stream/page limits, block examples |
+| `llm_integration.py` | `LLM_ENABLED` + hook validation and dispatch |
+| `llm_defaults.py` | Optional reference callables (e.g. wire to a `llms` app) |
+| `llm_response.py` | Parse OpenAI-style completion payloads |
 | `templates/wagtail_ai_generation/panels/ai_generation.html` | Panel UI + client script |
 
 Optional companion: **`wagtail_icon_chooser`** — icon fields using `IconChooserBlock` appear as `lucide_icon` in the generated schema.
@@ -63,7 +66,7 @@ Optional: add `AiGenerationPanel` to `content_panels` if you still want the inli
 
 5. Ensure `wagtail_hooks` is loaded (default when the app is in `INSTALLED_APPS`). Routes: `ai_generation` (POST) and `ai_generation_context` (GET) under the Wagtail admin prefix.
 
-6. **Optional — in-app LLM:** add the `llms` app to `INSTALLED_APPS` (or set `WAGTAIL_AI_GENERATION_LLMS_APP` to another installed app label). Editors manage **LLM connections** and use **Generate and apply** (`POST …/ai-generation/run/`). Set `WAGTAIL_AI_GENERATION_LLMS_APP = None` (or `""`) to hide the agent tab and keep copy/paste only.
+6. **Optional — in-app LLM:** set `WAGTAIL_AI_GENERATION_LLM_ENABLED = True` and every required hook in `WAGTAIL_AI_GENERATION_LLM_HOOKS` (see below). Django raises `ImproperlyConfigured` at startup if any are missing. Use `LLM_ENABLED = False` for copy/paste only.
 
 7. No migrations are required **in this app**. Your page model migrations are unchanged unless you alter blocks.
 
@@ -80,7 +83,8 @@ Leave everything unset for normal use. These only restrict or tune behavior:
 | `WAGTAIL_AI_GENERATION_STREAM_FIELDS` | unset | Optional: allowlist of StreamField attribute names |
 | `WAGTAIL_AI_GENERATION_BLOCK_EXAMPLES` | built-in / project | Block type → example JSON for prompts |
 | `WAGTAIL_AI_GENERATION_URL_NAME` | `ai_generation` | Admin URL name override |
-| `WAGTAIL_AI_GENERATION_LLMS_APP` | `"llms"` | In-app LLM app label; `None` / `""` disables agent |
+| `WAGTAIL_AI_GENERATION_LLM_ENABLED` | `False` | Master switch for the in-app agent tab and `/ai-generation/run/` |
+| `WAGTAIL_AI_GENERATION_LLM_HOOKS` | unset | Required when enabled — import paths to your callables |
 
 ### Custom block examples
 
@@ -97,6 +101,62 @@ WAGTAIL_AI_GENERATION_BLOCK_EXAMPLES = {
 # Localized structs (if your blocks use text_en / text_fr / text_ar)
 # WAGTAIL_AI_GENERATION_BLOCK_EXAMPLES = {"my_hero": {"type": "my_hero", "value": {...}}}
 ```
+
+### LLM integration hooks
+
+Copy/paste needs **no** LLM settings. For the in-app agent:
+
+1. Set **`WAGTAIL_AI_GENERATION_LLM_ENABLED = True`**.
+2. Set **every required** key in **`WAGTAIL_AI_GENERATION_LLM_HOOKS`** (import path string or callable).
+3. On startup, Django validates hooks and raises **`ImproperlyConfigured`** with a short explanation for each missing or unloadable hook (see `llm_integration.REQUIRED_LLM_HOOK_DOCS`).
+
+**Required hooks**
+
+| Hook | Purpose |
+|------|---------|
+| `agent_context` | `(user) -> {"connections": [...], "modelsByProvider": {...}}` for the bubble |
+| `get_connection` | `(user, connection_id=None) -> connection` with credentials for that staff user |
+| `run_completion` | `(connection, prompt, llm_model_id=None) -> str` — assistant text (JSON in a fenced block) |
+| `connection_not_found_exception` | Dotted import path, e.g. `myapp.ai.NoConnection` or `pkg.models.Foo.DoesNotExist` |
+| `admin_url_names` | `list`, `create`, `api`, `setCurrentModel` → Wagtail URL **names** for connection admin |
+
+**Optional:** `connection_summary(connection) -> dict` for the JSON after generate-and-apply (`id`, `label`, `currentModelId`, `model`).
+
+There are **no auto-defaults** from any Django app label; you must list hooks explicitly.
+
+**Example — project with a connections app (e.g. Casavalley `llms`):**
+
+```python
+WAGTAIL_AI_GENERATION_LLM_ENABLED = True
+WAGTAIL_AI_GENERATION_LLM_HOOKS = {
+    "agent_context": "llms.connections_payload.llms_agent_context_payload",
+    "get_connection": "llms.services.get_connection",
+    "run_completion": "wagtail_ai_generation.llm_defaults.run_litellm_completion",
+    "connection_not_found_exception": "llms.models.LlmConnection.DoesNotExist",
+    "connection_summary": "wagtail_ai_generation.llm_defaults.connection_summary",
+    "admin_url_names": {
+        "list": "llm_connections:list",
+        "create": "llm_connections:create",
+        "api": "llm_connections:api",
+        "setCurrentModel": "llm_connections:set_current_model",
+    },
+}
+```
+
+Another project without `llms`:
+
+```python
+WAGTAIL_AI_GENERATION_LLM_ENABLED = True
+WAGTAIL_AI_GENERATION_LLM_HOOKS = {
+    "agent_context": "myproject.ai.agent_context",
+    "get_connection": "myproject.ai.get_connection",
+    "run_completion": "myproject.ai.run_wagtail_completion",
+    "connection_not_found_exception": "myproject.ai.NoAiConnection",
+    "admin_url_names": {"list": "...", "create": "...", "api": "...", "setCurrentModel": "..."},
+}
+```
+
+Each `connections[]` entry should expose at least `id`, `label`, `providerId`, `currentModelId` (see `llms.connections_payload.list_connections_payload`).
 
 ### Schema-driven prompts
 

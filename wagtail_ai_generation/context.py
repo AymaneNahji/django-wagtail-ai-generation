@@ -6,7 +6,7 @@ from django.urls import NoReverseMatch, reverse
 
 from .ai_body import get_body_sections_for_panel, get_page_body_blocks, serialize_body_for_ai
 from .ai_prompt import build_prompt_bundle
-from .llms_bridge import is_llms_integration_enabled, llms_agent_context
+from .llm_integration import get_admin_url_names, is_llms_integration_enabled, llms_agent_context
 from .stream_fields import is_ai_page_instance, list_stream_fields_for_page, resolve_stream_field_name
 
 
@@ -65,12 +65,7 @@ def _llms_context(user) -> dict[str, Any]:
     enabled = is_llms_integration_enabled() and bool(user and user.is_authenticated)
     urls: dict[str, str] = {}
     if enabled:
-        for key, name in (
-            ("list", "llm_connections:list"),
-            ("create", "llm_connections:create"),
-            ("api", "llm_connections:api"),
-            ("setCurrentModel", "llm_connections:set_current_model"),
-        ):
+        for key, name in get_admin_url_names().items():
             try:
                 urls[key] = reverse(name)
             except NoReverseMatch:

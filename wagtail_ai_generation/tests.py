@@ -12,18 +12,45 @@ from wagtail_ai_generation.ai_body import (
     resolve_apply_plan,
 )
 from wagtail_ai_generation.ai_images import resolve_image_id, resolve_image_id_from_path
-from wagtail_ai_generation.llms_bridge import extract_completion_text, is_llms_integration_enabled
+from django.test import override_settings
+
+from wagtail_ai_generation.llm_integration import (
+    is_llms_integration_enabled,
+    reset_llm_integration_validation_cache,
+    validate_llm_integration_settings,
+)
+from wagtail_ai_generation.llm_response import extract_completion_text
 
 
 class LlmBridgeTests(SimpleTestCase):
+    def tearDown(self):
+        reset_llm_integration_validation_cache()
+
     def test_extract_completion_text_from_dict(self):
         text = extract_completion_text(
             {"choices": [{"message": {"content": '```json\n{"blocks": []}\n```'}}]}
         )
         self.assertIn("blocks", text)
 
-    def test_llms_integration_requires_installed_app(self):
-        self.assertTrue(is_llms_integration_enabled())
+    @override_settings(WAGTAIL_AI_GENERATION_LLM_ENABLED=False)
+    def test_llm_integration_off_by_default_setting(self):
+        reset_llm_integration_validation_cache()
+        self.assertFalse(is_llms_integration_enabled())
+
+    @override_settings(
+        WAGTAIL_AI_GENERATION_LLM_ENABLED=True,
+        WAGTAIL_AI_GENERATION_LLM_HOOKS={},
+    )
+    def test_llm_enabled_without_hooks_raises(self):
+        reset_llm_integration_validation_cache()
+        from django.core.exceptions import ImproperlyConfigured
+
+        with self.assertRaises(ImproperlyConfigured) as ctx:
+            validate_llm_integration_settings()
+        message = str(ctx.exception)
+        self.assertIn("agent_context", message)
+        self.assertIn("get_connection", message)
+        self.assertIn("run_completion", message)
 
 
 class AiBodyMergeTests(SimpleTestCase):
@@ -187,6 +214,7 @@ class PrepareBodyBlocksTests(SimpleTestCase):
         self.assertEqual(merged[0]["value"]["title"]["text_fr"], "Ancien")
         self.assertEqual(merged[0]["value"]["description"]["text_fr"], "<p>Ancienne</p>")
         self.assertEqual(merged[0]["value"]["image"], 1)
+
     def test_create_merge_applies_defaults_before_validate(self):
         from wagtail_ai_generation.ai_body import _block_default_value, _deep_merge_block_values
         from wagtail_ai_generation.conf import get_body_stream_block
@@ -207,13 +235,16 @@ class PrepareBodyBlocksTests(SimpleTestCase):
 
     def test_validate_required_missing_description(self):
         from wagtail_ai_generation.ai_body import validate_block_value
-        from wagtail_ai_generation.conf import get_body_stream_block
 
         from wagtail_custom.models import GenericPage
 
         block_def = GenericPage._meta.get_field("body").stream_block.child_blocks[
             "text_image_section"
         ]
+        with self.assertRaises(ValueError) as ctx:
+            validate_block_value(
+                {
+                    "title": {"text_en": "Only title", "text_fr": "T", "text_ar": "T"},
                 },
                 block_def,
             )
