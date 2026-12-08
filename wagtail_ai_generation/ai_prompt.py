@@ -25,7 +25,7 @@ CONTENT_RULES = (
     "- All user-facing text must include text_en, text_fr, and text_ar.\n"
     "- For image fields use a public URL from https://placehold.co (example: https://placehold.co/1200x800).\n"
     "- Image URLs are downloaded into the Wagtail media library.\n"
-    "- For icon fields use PascalCase Lucide names from https://lucide.dev/icons/ "
+    "- For icon fields use library:name (e.g. lucide:Users, bootstrap:house, fontawesome:github); "
     "(examples: Handshake, Users, Building2, GraduationCap).\n"
     "- Use null (not 0) for optional activity fields when unused.\n"
     "- Do not include block ids (they are added later).\n"
@@ -317,8 +317,10 @@ def build_content_rules(schema: dict) -> str:
         )
     if "lucide_icon" in used:
         lines.append(
-            "- Icon fields: PascalCase Lucide names from https://lucide.dev/icons/ "
-            "(e.g. Users, Handshake)."
+            "- Icon fields: use library:identifier — lucide:PascalCase "
+            "(e.g. lucide:Users, lucide:Handshake); bootstrap:house; remix:home-line; "
+            "tabler:home; phosphor:house; fontawesome:github. "
+            "Legacy bare PascalCase (Users) is treated as Lucide."
         )
 
     return "\n".join(lines)
@@ -359,7 +361,7 @@ def _minimal_value_for_field_type(type_name: str):
     if type_name == "image":
         return "https://placehold.co/800x600"
     if type_name == "lucide_icon":
-        return "Sparkles"
+        return "lucide:Sparkles"
     return None
 
 
@@ -543,7 +545,7 @@ def _finalize_schema_registry(registry: dict, block_types: dict) -> None:
         "localized_html": "object with text_en, text_fr, text_ar HTML strings",
         "rich_text": "single HTML string (Wagtail RichTextField)",
         "image": "public image URL (https://…)",
-        "lucide_icon": "PascalCase Lucide icon name",
+        "lucide_icon": "icon library:name (e.g. lucide:Users, bootstrap:house)",
         "str": "plain string",
         "bool": "boolean",
         "any": "any JSON value",

@@ -12,6 +12,7 @@ from wagtail.images import get_image_model
 from wagtail.images.blocks import ImageChooserBlock
 
 from .ai_images import resolve_image_id
+from .ai_prompt import _is_lucide_icon_block
 from .conf import get_body_stream_block
 from .stream_fields import resolve_stream_field_name
 
@@ -488,7 +489,7 @@ def _normalize_value(
             if child_block is None:
                 normalized[key] = _normalize_localized_value(item_value, partial=partial)
                 continue
-            if key == "icon" and isinstance(item_value, str):
+            if isinstance(item_value, str) and _is_lucide_icon_block(child_block):
                 normalized[key] = normalize_lucide_icon_name(item_value)
                 continue
             normalized[key] = _normalize_value(
@@ -659,14 +660,9 @@ def _normalize_localized_dict(
     }
 
 
-def normalize_lucide_icon_name(value: str) -> str:
-    value = value.strip()
-    if not value:
-        return value
-
+def _to_pascal_case_icon(value: str) -> str:
     if re.match(r"^[A-Z][a-zA-Z0-9]*$", value):
         return value
-
     parts = re.split(r"[-_\s]+", value)
     normalized = []
     for part in parts:
@@ -677,6 +673,27 @@ def normalize_lucide_icon_name(value: str) -> str:
         else:
             normalized.append(part[0].upper() + part[1:].lower())
     return "".join(normalized)
+
+
+def normalize_lucide_icon_name(value: str) -> str:
+    """Normalize icon chooser values (multi-library or legacy Lucide PascalCase)."""
+    value = value.strip()
+    if not value:
+        return value
+
+    if ":" in value:
+        library, identifier = value.split(":", 1)
+        library = library.strip().lower()
+        identifier = identifier.strip()
+        if not library or not identifier:
+            return value
+        if library == "lucide":
+            return f"lucide:{_to_pascal_case_icon(identifier)}"
+        if library == "fontawesome":
+            return f"fontawesome:{identifier.lower().replace('_', '-')}"
+        return f"{library}:{identifier.lower().replace('_', '-')}"
+
+    return _to_pascal_case_icon(value)
 
 
 def _serialize_value_for_ai(value: Any, block_def: blocks.Block) -> Any:
