@@ -198,6 +198,15 @@
     border-color: var(--w-color-surface-button-hover);
 }
 
+.ai-gen-bubble__actions button:disabled,
+.ai-gen-bubble__actions button.ai-gen-bubble__btn-primary:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    background: var(--w-color-surface-button-inactive);
+    border-color: var(--w-color-border-field-inactive);
+    color: var(--w-color-text-meta);
+}
+
 .ai-gen-bubble__status {
     margin: 0;
     font-size: 0.75rem;
@@ -213,11 +222,13 @@
 .ai-gen-bubble__status.is-error {
     background: var(--w-color-critical-50);
     color: var(--w-color-text-error);
+    border: 1px solid var(--w-color-critical-200);
 }
 
 .ai-gen-bubble__status.is-info {
     background: var(--w-color-info-50);
     color: var(--w-color-text-link-info);
+    border: 1px solid var(--w-color-info-100);
 }
 
 .ai-gen-bubble__loading {

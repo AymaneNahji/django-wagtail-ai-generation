@@ -289,6 +289,44 @@
     };
   }
 
+  function agentSetupStatusMessages() {
+    return [
+      t("agentSetupRequired", "Add at least one LLM connection before using the agent."),
+      t("chooseModel", "Select a provider and model."),
+    ];
+  }
+
+  function clearAgentSetupStatus() {
+    if (!statusEl.classList.contains("is-error")) {
+      return;
+    }
+    if (agentSetupStatusMessages().indexOf(statusEl.textContent) !== -1) {
+      setStatus("", false);
+    }
+  }
+
+  function updateAgentTabStatus() {
+    if (activeWorkflow !== "agent" || !generateBtn) {
+      return;
+    }
+
+    const connections = (ctx && ctx.llms && ctx.llms.connections) || [];
+    if (!connections.length) {
+      setStatus(
+        t("agentSetupRequired", "Add at least one LLM connection before using the agent."),
+        true
+      );
+      return;
+    }
+
+    if (!providerModelSelect || !providerModelSelect.options.length) {
+      setStatus(t("chooseModel", "Select a provider and model."), true);
+      return;
+    }
+
+    clearAgentSetupStatus();
+  }
+
   function populateProviderModelSelect() {
     if (!providerModelSelect || !providerModelField) {
       return;
@@ -302,12 +340,11 @@
     if (!connections.length) {
       providerModelField.hidden = true;
       generateBtn.disabled = true;
-      setStatus(t("agentSetupRequired", "Add at least one LLM connection before using the agent."), true);
+      updateAgentTabStatus();
       return;
     }
 
     providerModelField.hidden = false;
-    setStatus("", false);
 
     let preferredValue = null;
     connections.forEach(function (conn) {
@@ -332,7 +369,7 @@
     if (!providerModelSelect.options.length) {
       providerModelField.hidden = true;
       generateBtn.disabled = true;
-      setStatus(t("chooseModel", "Select a provider and model."), true);
+      updateAgentTabStatus();
       return;
     }
 
@@ -353,6 +390,7 @@
     }
 
     generateBtn.disabled = false;
+    updateAgentTabStatus();
   }
 
   function setCurrentModelUrl() {
@@ -431,7 +469,11 @@
 
     agentPanel.hidden = workflow !== "agent";
     externalPanel.hidden = workflow !== "external";
-    setStatus("", false);
+    if (workflow === "agent") {
+      updateAgentTabStatus();
+    } else {
+      clearAgentSetupStatus();
+    }
   }
 
   function setupWorkflowUi() {
