@@ -269,10 +269,13 @@
     border-radius: 0.375rem;
     cursor: pointer;
     color: var(--w-color-text-meta);
+    line-height: 1.25;
+    text-align: center;
 }
 
 .ai-gen-bubble__workflow-tab:hover {
     color: var(--w-color-text-label);
+    background: color-mix(in srgb, var(--w-color-surface-page) 35%, transparent);
 }
 
 .ai-gen-bubble__workflow-tab:focus-visible {
@@ -282,8 +285,15 @@
 
 .ai-gen-bubble__workflow-tab.is-active {
     background: var(--w-color-surface-page);
-    color: var(--w-color-primary);
-    box-shadow: 0 1px 2px color-mix(in srgb, var(--w-color-black) 6%, transparent);
+    color: var(--w-color-text-label);
+    box-shadow:
+        0 1px 2px color-mix(in srgb, var(--w-color-black) 12%, transparent),
+        inset 0 -2px 0 var(--w-color-primary);
+}
+
+.ai-gen-bubble__workflow-tab.is-active:hover {
+    color: var(--w-color-text-label);
+    background: var(--w-color-surface-page);
 }
 
 .ai-gen-bubble__workflow-panel[hidden] {
