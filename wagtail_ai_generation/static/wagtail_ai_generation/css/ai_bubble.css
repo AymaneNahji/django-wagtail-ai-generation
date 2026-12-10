@@ -342,14 +342,19 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    margin: 0 0 0.75rem;
     font-size: 0.75rem;
 }
 
-.ai-gen-bubble__links a {
+.ai-gen-bubble__links .button {
+    text-decoration: none;
+}
+
+.ai-gen-bubble__links a:not(.button) {
     color: var(--w-color-text-link-default);
     text-decoration: underline;
 }
 
-.ai-gen-bubble__links a:hover {
+.ai-gen-bubble__links a:not(.button):hover {
     color: var(--w-color-text-link-hover);
 }

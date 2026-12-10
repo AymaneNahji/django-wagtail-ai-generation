@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "django-wagtail-ai-generation"
-version = "0.1.5"
+version = "0.1.6"
 description = "Wagtail admin AI assistant for StreamField bodies (copy/paste and optional in-app LLM)"
 readme = "README.md"
 requires-python = ">=3.11"

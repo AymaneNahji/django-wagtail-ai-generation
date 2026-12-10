@@ -181,12 +181,12 @@
       "</div>" +
       '<div id="ai-gen-panel-agent" class="ai-gen-bubble__workflow-panel" hidden>' +
       '<p class="ai-gen-bubble__workflow-hint" id="ai-gen-agent-intro"></p>' +
+      '<div class="ai-gen-bubble__links" id="ai-gen-connection-links"></div>' +
       '<div class="ai-gen-bubble__field" id="ai-gen-bubble-provider-model-field" hidden>' +
       '<label for="ai-gen-bubble-provider-model">' +
       escapeHtml(t("providerModelLabel", "Provider / model")) +
       "</label>" +
       '<select id="ai-gen-bubble-provider-model"></select>' +
-      '<div class="ai-gen-bubble__links" id="ai-gen-connection-links"></div>' +
       "</div>" +
       '<div class="ai-gen-bubble__actions">' +
       '<button type="button" class="ai-gen-bubble__btn-primary" id="ai-gen-bubble-generate" disabled>' +
@@ -340,6 +340,7 @@
     if (!connections.length) {
       providerModelField.hidden = true;
       generateBtn.disabled = true;
+      renderConnectionLinks();
       updateAgentTabStatus();
       return;
     }
@@ -369,6 +370,7 @@
     if (!providerModelSelect.options.length) {
       providerModelField.hidden = true;
       generateBtn.disabled = true;
+      renderConnectionLinks();
       updateAgentTabStatus();
       return;
     }
@@ -390,6 +392,7 @@
     }
 
     generateBtn.disabled = false;
+    renderConnectionLinks();
     updateAgentTabStatus();
   }
 
@@ -470,6 +473,8 @@
     agentPanel.hidden = workflow !== "agent";
     externalPanel.hidden = workflow !== "external";
     if (workflow === "agent") {
+      syncAgentConnectionUi();
+      refreshConnectionsFromApi();
       updateAgentTabStatus();
     } else {
       clearAgentSetupStatus();
@@ -486,8 +491,8 @@
 
     if (canUseAgentWorkflow()) {
       workflowTabs.hidden = false;
-      const connections = (ctx.llms && ctx.llms.connections) || [];
-      setWorkflowTab("external");
+      renderConnectionLinks();
+      setWorkflowTab("agent");
     } else {
       workflowTabs.hidden = true;
       agentPanel.hidden = true;
@@ -503,21 +508,27 @@
     }
     const urls = llmsUrls();
     linksEl.innerHTML = "";
+    function connectionAction(href, label, primary) {
+      const el = document.createElement("a");
+      el.href = href;
+      el.target = "_blank";
+      el.rel = "noopener";
+      el.className = primary
+        ? "button button-small button-secondary"
+        : "button button-small bicolor button--icon button-secondary";
+      el.textContent = label;
+      return el;
+    }
+
     if (urls.list) {
-      const manage = document.createElement("a");
-      manage.href = urls.list;
-      manage.target = "_blank";
-      manage.rel = "noopener";
-      manage.textContent = t("manageConnections", "Manage connections");
-      linksEl.appendChild(manage);
+      linksEl.appendChild(
+        connectionAction(urls.list, t("manageConnections", "Manage connections"), false)
+      );
     }
     if (urls.create) {
-      const add = document.createElement("a");
-      add.href = urls.create;
-      add.target = "_blank";
-      add.rel = "noopener";
-      add.textContent = t("addConnection", "Add connection");
-      linksEl.appendChild(add);
+      linksEl.appendChild(
+        connectionAction(urls.create, t("addConnection", "Add connection"), true)
+      );
     }
   }
 
