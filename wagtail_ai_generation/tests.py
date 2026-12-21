@@ -251,6 +251,45 @@ class PrepareBodyBlocksTests(SimpleTestCase):
         self.assertIn("required", str(ctx.exception).lower())
 
 
+class ValidateListBlockItemWrapperTests(SimpleTestCase):
+    def test_validate_list_block_unwraps_wagtail_item_wrapper(self):
+        from wagtail import blocks
+
+        from wagtail_ai_generation.ai_body import prepare_body_blocks, validate_block_value
+
+        class ButtonBlock(blocks.StructBlock):
+            label = blocks.CharBlock(required=True)
+            url = blocks.CharBlock(required=True)
+
+        class HeroBlock(blocks.StructBlock):
+            buttons = blocks.ListBlock(ButtonBlock(), required=False, default=[])
+
+        hero_def = HeroBlock()
+        wrapped_buttons = [
+            {
+                "id": "btn-1",
+                "type": "item",
+                "value": {"label": "Services", "url": "/services"},
+            }
+        ]
+        validate_block_value({"buttons": wrapped_buttons}, hero_def)
+
+        stream_block = blocks.StreamBlock([("hero", HeroBlock())])
+        prepared = prepare_body_blocks(
+            [
+                {
+                    "type": "hero",
+                    "value": {
+                        "buttons": [{"label": "Services", "url": "/services"}]
+                    },
+                }
+            ],
+            merge_defaults=True,
+            stream_block=stream_block,
+        )
+        self.assertEqual(prepared[0]["value"]["buttons"][0]["value"]["url"], "/services")
+
+
 class ParseAiResponseTests(SimpleTestCase):
     def test_parses_analysis_object(self):
         payload = {

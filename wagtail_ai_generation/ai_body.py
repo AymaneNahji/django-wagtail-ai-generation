@@ -217,6 +217,19 @@ def _is_field_empty(value: Any, block_def: blocks.Block) -> bool:
     return value == "" or value == {}
 
 
+def _validate_list_item(
+    item: Any,
+    child_block: blocks.Block,
+    *,
+    path: str,
+) -> None:
+    """Validate a ListBlock entry after prepare_body_blocks (Wagtail item wrapper)."""
+    if isinstance(item, dict) and item.get("type") == "item" and "value" in item:
+        validate_block_value(item["value"], child_block, path=path)
+        return
+    validate_block_value(item, child_block, path=path)
+
+
 def validate_block_value(value: Any, block_def: blocks.Block, *, path: str = "value") -> None:
     if isinstance(block_def, blocks.StructBlock):
         if not isinstance(value, dict):
@@ -235,7 +248,11 @@ def validate_block_value(value: Any, block_def: blocks.Block, *, path: str = "va
                 validate_block_value(child_value, child, path=child_path)
             elif isinstance(child, blocks.ListBlock) and isinstance(child_value, list):
                 for index, item in enumerate(child_value):
-                    validate_block_value(item, child.child_block, path=f"{child_path}[{index}]")
+                    _validate_list_item(
+                        item,
+                        child.child_block,
+                        path=f"{child_path}[{index}]",
+                    )
         return
 
     if isinstance(block_def, blocks.ListBlock) and getattr(block_def, "required", False):
